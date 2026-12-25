@@ -80,6 +80,7 @@ test('growth effects celebrate only the awarded plant and distinguish a new stag
   await expect(plant.locator('[data-growth-stage]')).toHaveCount(1);
   await expect(plant.locator('[data-growth-stage]')).toHaveAttribute('data-growth-stage', '2');
   expect(await plant.locator('.plant-art > svg').evaluate(element => element === window.originalGrowingPlant)).toBe(true);
+  await page.getByRole('button', { name: 'Back to garden', exact: true }).click();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(plant.locator('.plant-foliage')).toHaveCSS('animation-name', 'none');
   await expect(plant.locator('.growth-motion')).toHaveCSS('animation-name', 'none');

@@ -1,0 +1,78 @@
+.dialog-backdrop.plant-upgrade-backdrop { background: #183c32a6; backdrop-filter: blur(7px); padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.dialog-card.plant-upgrade-dialog { width: 480px; max-height: calc(100dvh - 32px); border-radius: 24px; border-color: #edf0df; background: #fffef8; box-shadow: 0 30px 100px #0c261c55; }
+.plant-upgrade-dialog .dialog-header { padding: 24px 24px 16px; gap: 8px; }
+.plant-upgrade-dialog .dialog-header > div { min-width: 0; }
+.plant-upgrade-dialog .dialog-header h2 { font-size: clamp(24px, 5vw, 30px); overflow-wrap: anywhere; }
+.plant-upgrade-dialog .dialog-header p { color: #788a6e; margin-top: 6px; }
+.plant-upgrade-dialog .dialog-close { min-width: 44px; min-height: 44px; margin: -6px -9px 0 0; color: #6b865b; }
+.plant-upgrade-dialog .dialog-body { padding: 0 24px 22px; }
+.upgrade-scene { position: relative; display: grid; place-items: center; height: clamp(200px, 33dvh, 310px); border: 1px solid #e4ecd8; border-radius: 18px; background: radial-gradient(ellipse at 50% 55%, #fffce9 0%, #f0f6e6 55%, #e7efdf 100%); isolation: isolate; }
+.upgrade-orbit { position: absolute; width: 69%; aspect-ratio: 1; max-height: 94%; border-radius: 50%; border: 1px solid #e0d89b66; box-shadow: 0 0 0 18px #fffef829, 0 0 0 39px #fffef81c; background: radial-gradient(circle, #fff6be77, transparent 72%); pointer-events: none; }
+.upgrade-species, .upgrade-award { position: absolute; top: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border: 1px solid #d9e4cb; border-radius: 20px; background: #fffefad9; font-size: 10px; color: #577649; z-index: 2; }
+.upgrade-species { left: 12px; max-width: 70%; }
+.upgrade-award { right: 12px; color: #947226; border-color: #eaddb3; background: #fff9df; font-weight: 700; }
+.upgrade-plant { position: relative; width: min(62%, 236px); height: calc(100% - 46px); min-height: 0; min-width: 0; align-self: end; margin-bottom: 25px; display: flex; align-items: flex-end; justify-content: center; border-radius: 50%; outline-offset: 2px; z-index: 3; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.upgrade-plant > svg { display: block; width: 100%; height: 100%; min-height: 0; max-height: 100%; overflow: visible; }
+.upgrade-ground { position: absolute; bottom: 23px; width: 48%; height: 12px; background: #7c935a14; border-radius: 50%; pointer-events: none; }
+.upgrade-heart { position: absolute; top: 25%; right: 3%; color: #c77a82; animation: upgrade-heart 1.6s ease-out both; pointer-events: none; }
+.upgrade-plant.is-greeting .plant-foliage { animation: friendly-wiggle 1.6s ease-in-out; }
+.upgrade-play-hint { position: absolute; bottom: 7px; display: inline-flex; gap: 5px; align-items: center; font-size: 9px; color: #758765; pointer-events: none; z-index: 4; }
+.upgrade-can { position: absolute; right: 13%; top: 17%; width: 60px; height: 60px; z-index: 4; pointer-events: none; transform-origin: 55% 65%; animation: upgrade-pour 3.2s .45s ease-in-out both; }
+.upgrade-drops { position: absolute; right: 29%; top: 37%; height: 32%; width: 23px; pointer-events: none; z-index: 4; }
+.upgrade-drops i { position: absolute; left: calc(var(--drop) * 5px); width: 4px; height: 9px; border-radius: 50% 50% 55% 55%; background: #7bb9c6; opacity: 0; animation: upgrade-drop .75s calc(.95s + var(--drop) * .12s) 3 linear; }
+.upgrade-sparkles { position: absolute; inset: 0; pointer-events: none; }
+.upgrade-sparkles svg { position: absolute; color: #c5a142; opacity: 0; animation: upgrade-sparkle 2.5s calc(.7s + var(--spark) * .17s) 2 ease-in-out; }
+.upgrade-milestone { margin: 20px 0 14px; text-align: center; }
+.upgrade-eyebrow { display: block; font-size: 9px; font-weight: 650; letter-spacing: .15em; color: #84916c; }
+.upgrade-milestone h3 { display: flex; gap: 7px; align-items: center; justify-content: center; min-height: 30px; margin: 7px 0 5px; color: #3e663b; font-family: 'DM Serif Display', Georgia, serif; font-size: 23px; font-weight: 400; line-height: 1.2; }
+.plant-upgrade[data-state="growing"] .upgrade-milestone h3 { font-size: 20px; }
+.upgrade-milestone h3 svg { flex-shrink: 0; color: #88a35c; }
+.upgrade-milestone p { font-size: 11px; line-height: 1.6; color: #7d8e70; }
+.upgrade-progress { height: 5px; overflow: hidden; background: #e9efdf; border-radius: 8px; }
+.upgrade-progress > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #a5bd7e, #648a54); transform-origin: left; animation: upgrade-progress 5s cubic-bezier(.4,0,.6,1) both; }
+.plant-upgrade[data-state="complete"] .upgrade-progress > span { animation: none; transform: scaleX(1); }
+.upgrade-points { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; color: #829171; font-size: 10px; font-variant-numeric: tabular-nums; }
+.upgrade-points > span:first-child { display: inline-flex; gap: 6px; align-items: center; }
+.upgrade-points strong { color: #5c784b; font-weight: 600; }
+.upgrade-rewards { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 14px; visibility: hidden; }
+.upgrade-rewards.is-earned { visibility: visible; animation: appear .35s ease-out; }
+.upgrade-rewards > span { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border: 1px solid #e6d8ab; border-radius: 20px; background: #fcf4dc; color: #8f7537; font-size: 10px; }
+.upgrade-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 21px; }
+.upgrade-actions .button { min-height: 44px; padding: 11px 10px; font-size: 12px; gap: 7px; }
+.upgrade-actions .button:disabled { opacity: .5; }
+.upgrade-pagination { display: flex; justify-content: center; align-items: center; gap: 30px; margin-top: 16px; padding-top: 12px; border-top: 1px solid #e6ebdc; }
+.upgrade-pagination button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #dce5cd; border-radius: 50%; color: #567b48; }
+.upgrade-pagination button:hover:not(:disabled) { background: #eef4e6; }
+.upgrade-pagination button:disabled { opacity: .35; }
+.upgrade-pagination > span { min-width: 100px; text-align: center; font-size: 12px; color: #57744b; }
+.upgrade-pagination > span > span { display: block; font-size: 10px; margin-top: 2px; color: #8c9a7c; }
+@keyframes upgrade-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes upgrade-heart { 0% { opacity: 0; transform: scale(.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px) scale(1.15); } }
+@keyframes upgrade-pour { 0%,100% { opacity: 0; transform: translate(10px,-8px) rotate(0); } 15% { opacity: 1; transform: rotate(0); } 30%,75% { opacity: 1; transform: rotate(-30deg); } 90% { opacity: 1; transform: rotate(0); } }
+@keyframes upgrade-drop { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: .85; } 100% { opacity: 0; transform: translate(-12px, 50px); } }
+@keyframes upgrade-sparkle { 0%,100% { opacity: 0; transform: scale(.5); } 45%,60% { opacity: .9; transform: scale(1) rotate(15deg); } }
+@media (max-width: 480px) {
+  .dialog-card.plant-upgrade-dialog { border-radius: 20px; }
+  .plant-upgrade-dialog .dialog-header { padding: 20px 18px 14px; }
+  .plant-upgrade-dialog .dialog-body { padding: 0 18px 18px; }
+  .upgrade-scene { height: clamp(190px, 32dvh, 270px); }
+  .upgrade-actions { gap: 8px; }
+  .upgrade-actions .button { font-size: 11px; gap: 4px; }
+  .upgrade-milestone { margin-top: 16px; }
+  .plant-upgrade[data-state="growing"] .upgrade-milestone h3 { font-size: 18px; }
+  .upgrade-milestone h3 svg { width: 18px; }
+}
+@media (max-height: 650px) {
+  .plant-upgrade-dialog .dialog-header { padding-top: 14px; padding-bottom: 10px; }
+  .plant-upgrade-dialog .dialog-header h2 { font-size: 23px; }
+  .plant-upgrade-dialog .dialog-header p { margin-top: 2px; }
+  .upgrade-scene { height: 180px; }
+  .upgrade-milestone { margin: 12px 0 10px; }
+  .upgrade-actions { margin-top: 14px; }
+  .upgrade-pagination { margin-top: 10px; padding-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plant-upgrade-backdrop, .plant-upgrade-dialog *, .plant-upgrade-dialog *::before, .plant-upgrade-dialog *::after { animation: none !important; transition: none !important; }
+  .upgrade-can, .upgrade-drops, .upgrade-heart { display: none; }
+  .upgrade-sparkles svg { opacity: .55; }
+}

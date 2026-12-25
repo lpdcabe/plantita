@@ -75,11 +75,13 @@ test('new plant artwork grows continuously, stays distinct and fits at full matu
     expect(frames.at(-1)[i].points).toBe(105);
     expect(frames.every((frame, index) => index === 0 || frame[i].height >= frames[index - 1][i].height - .1), `${varieties[i][1]} should not shrink`).toBe(true);
   }
-  const markup = await page.locator('.plant-shape').evaluateAll(shapes => shapes.map(shape => shape.innerHTML));
+  const markup = await page.locator('.plant-grid .plant-shape').evaluateAll(shapes => shapes.map(shape => shape.innerHTML));
   expect(new Set(markup).size).toBe(4);
+  await page.getByRole('button', { name: 'Back to garden', exact: true }).click();
   await page.getByLabel('Watering points').fill('100');
   await page.getByRole('button', { name: 'Water everyone', exact: true }).click();
   await expect(page.locator('.plant-art > svg').last()).toHaveAttribute('data-growth-points', '205');
+  await page.getByRole('button', { name: 'Back to garden', exact: true }).click();
   await mkdir('.local/screenshots', { recursive: true });
   await page.locator('.garden-panel').screenshot({ path: '.local/screenshots/new-plant-varieties.png' });
   await page.setViewportSize({ width: 320, height: 640 });

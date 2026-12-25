@@ -7,14 +7,16 @@ function maturityFor(points) {
   return Math.max(0, STAGES.findLastIndex(stage => points >= stage.at));
 }
 
-function useGrowingPlant(points, animate) {
-  const [displayed, setDisplayed] = useState(() => ({ points, maturity: maturityFor(points) }));
+function useGrowingPlant(points, animate, initialPoints, onGrowthComplete) {
+  const [displayed, setDisplayed] = useState(() => ({ points: initialPoints, maturity: maturityFor(initialPoints) }));
   const current = useRef(displayed);
+  const onComplete = useRef(onGrowthComplete);
+  onComplete.current = onGrowthComplete;
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const target = { points, maturity: maturityFor(points) };
     let frame;
-    const finish = () => { cancelAnimationFrame(frame); current.current = target; setDisplayed(target); };
+    const finish = () => { cancelAnimationFrame(frame); current.current = target; setDisplayed(target); onComplete.current?.(); };
     if (!animate || motion.matches || (current.current.points === points && current.current.maturity === target.maturity)) { finish(); return; }
     const from = current.current;
     const start = performance.now();
@@ -27,6 +29,7 @@ function useGrowingPlant(points, animate) {
       };
       setDisplayed(current.current);
       if (progress < 1) frame = requestAnimationFrame(step);
+      else onComplete.current?.();
     };
     frame = requestAnimationFrame(step);
     const preferenceChanged = () => { if (motion.matches) finish(); };
@@ -45,9 +48,9 @@ const palette = {
   marigold: ['#ccaa70', '#e9cd98'], bonsai: ['#7fa4a0', '#adc8bc'],
 };
 
-export default function Plant({ type = 'sunflower', points = 0, className = '', animate = true, happy = false, seed = 'preview' }) {
+export default function Plant({ type = 'sunflower', points = 0, initialPoints = points, onGrowthComplete, className = '', animate = true, happy = false, seed = 'preview' }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const grown = useGrowingPlant(points, animate);
+  const grown = useGrowingPlant(points, animate, initialPoints, onGrowthComplete);
   const grownPoints = Math.max(0, grown.points);
   const stage = maturityFor(grownPoints);
   const growing = animate && (grownPoints < points || grown.maturity < maturityFor(points));

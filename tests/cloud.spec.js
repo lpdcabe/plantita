@@ -112,6 +112,7 @@ test('signed-in actions use the cloud and bearer token and sign-out hides the cl
   });
   expect(await page.evaluate(key => localStorage.getItem(key), STORE)).toBe(previousLocalGarden);
 
+  await page.getByRole('button', { name: 'Back to garden', exact: true }).click();
   await page.getByRole('button', { name: 'Add student', exact: true }).click();
   await page.getByLabel(/Student names/).fill('Cloud Zoe\nCloud Kai');
   await page.getByRole('button', { name: 'Plant a new beginning', exact: true }).click();
@@ -184,7 +185,7 @@ test('failed watering does not grow a plant or play a success animation and can 
   control.failAward = false;
   await plant.click();
   await expect(page.getByRole('button', { name: 'Cloud Lily, Tulip, 55 points. Give points.', exact: true })).toBeVisible();
-  await expect(page.locator('.pouring-can')).toHaveCount(1);
+  await expect(page.locator('.plant-spot .pouring-can')).toHaveCount(1);
   expect(control.state.students[0].points).toBe(55);
 });
 

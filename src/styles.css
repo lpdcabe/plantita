@@ -135,6 +135,15 @@ h1 { font-family: 'DM Serif Display', Georgia, serif; font-size: 38px; font-weig
 .garden-search button { display: grid; place-items: center; min-width: 22px; min-height: 22px; }
 .garden-scene { position: relative; isolation: isolate; height: 560px; min-height: 0; padding: 50px 18px 22px; overflow: hidden; background: #e4edce; }
 .garden-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.garden-snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.garden-scene .garden-scene-heading { right: 62px; }
+.snow-toggle { position: absolute; top: 7px; right: 12px; z-index: 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid #fff; background: #ffffffba; color: #50705b; }
+.snow-toggle[aria-pressed=true] { background: #346780; color: white; box-shadow: 0 2px 6px #24506426; }
+.snow-toggle:hover { box-shadow: 0 0 0 3px #ffffff99; }
+.snow-bank { position: absolute; inset: auto 0 0; z-index: 2; width: 100%; height: 21px; border: none; background: transparent; padding: 0; touch-action: none; cursor: grab; }
+.snow-bank:active { cursor: grabbing; }
+.snow-bank:focus-visible { outline-offset: -3px; }
+.snow-bank canvas { position: absolute; left: 0; bottom: 0; width: 100%; pointer-events: none; }
 .garden-scene-heading { position: absolute; top: 18px; left: 24px; right: 24px; display: flex; justify-content: space-between; align-items: center; gap: 14px; font-size: 11px; color: #779169; pointer-events: none; }
 .garden-scene-heading > span { display: inline-flex; align-items: center; gap: 6px; }
 .garden-scene-heading .garden-weather { font-size: 10px; color: #8a9d72; }

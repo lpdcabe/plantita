@@ -8,6 +8,7 @@ import AccountDialog from './components/AccountDialog.jsx';
 import ClassroomDialog from './components/ClassroomDialog.jsx';
 import ClassroomDropdown from './components/ClassroomDropdown.jsx';
 import PlantCardDialog from './components/PlantCardDialog.jsx';
+import PlantUpgradeDialog from './components/PlantUpgradeDialog.jsx';
 import LandingPage from './components/LandingPage.jsx';
 import { AwardDialog, SettingsDialog, StudentDialog } from './components/dialogs.jsx';
 import { Progress, Toast } from './components/ui.jsx';
@@ -17,6 +18,7 @@ import GrowthView from './components/views/GrowthView.jsx';
 import AdminView from './components/views/AdminView.jsx';
 import { STAGES } from './lib/garden.js';
 import { useClassroom } from './lib/hooks.js';
+import { plantUpgrades } from './lib/plantUpgrades.js';
 
 const NAV = [{ id: 'garden', label: 'My garden', icon: Sprout }, { id: 'students', label: 'Students', icon: Users }, { id: 'growth', label: 'Growth board', icon: Trophy }];
 const TITLES = { garden: ['Our little garden', 'Big things start with a little care. Let’s grow something wonderful.'], students: ['Meet our little growers', 'A plant for every student. A fresh opportunity to grow, every day.'], growth: ['Look how far we’ve grown', 'Celebrate the effort, the kindness, and all the little steps along the way.'] };
@@ -29,6 +31,7 @@ export default function App() {
   const cardStudent = modal?.type === 'plant-card' && modal.classroomId === data.classroom.id ? data.students.find(student => student.id === modal.studentId) : null;
   const [mobileNav, setMobileNav] = useState(false);
   const [celebration, setCelebration] = useState(null);
+  const seenUpgrade = useRef(null);
   const [classesLoading, setClassesLoading] = useState(false);
   const [classesError, setClassesError] = useState(false);
   const gardenReady = ready && data.classroom.id !== 'loading';
@@ -44,6 +47,15 @@ export default function App() {
   useEffect(() => { setModal(null); setCelebration(null); setMobileNav(false); setPage('garden'); window.scrollTo(0, 0); }, [session?.user.id]);
   useEffect(() => { if (account) { setPage(account.canManageAccounts ? 'admin' : 'garden'); setMobileNav(false); } }, [account?.id, account?.canManageAccounts]);
   useEffect(() => { if (!celebration) return; const timer = setTimeout(() => setCelebration(null), 6000); return () => clearTimeout(timer); }, [celebration]);
+  useEffect(() => {
+    if (!celebration || celebration.classroomId !== data.classroom.id || seenUpgrade.current === celebration.key) return;
+    seenUpgrade.current = celebration.key;
+    const upgrades = plantUpgrades(data.students, celebration);
+    if (upgrades.length) {
+      setToast('');
+      setModal({ type: 'upgrade', upgrades, origins: celebration.origins, returnFocus: celebration.returnFocus, key: celebration.key, classroomId: data.classroom.id });
+    }
+  }, [celebration, data.classroom.id, data.students]);
   useEffect(() => {
     if (!mobileNav) return;
     const previous = document.body.style.overflow;
@@ -78,11 +90,12 @@ export default function App() {
   async function createClass(name) {
     if (await classroom.createClassroom(name)) { setCelebration(null); setModal(null); navigate('garden'); }
   }
-  async function award(ids, points, reason) {
+  async function award(ids, points, reason, origins = {}) {
+    const returnFocus = document.activeElement;
     const previousPoints = Object.fromEntries(data.students.map(student => [student.id, student.points]));
     if (await classroom.award(ids, points, reason)) {
       setModal(null);
-      setCelebration({ studentIds: ids, points, previousPoints, key: Date.now() });
+      setCelebration({ studentIds: ids, points, previousPoints, origins, returnFocus, classroomId: data.classroom.id, key: crypto.randomUUID() });
       return true;
     }
     return false;
@@ -121,7 +134,7 @@ export default function App() {
 
     <div className="workspace" inert={mobileNav || undefined}>
       <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" aria-label="Open navigation" aria-expanded={mobileNav} onClick={() => setMobileNav(true)}><Menu size={22} /></button>{page === 'admin' ? <><span className="class-icon"><ShieldCheck size={18} /></span><strong className="admin-topbar-title">Sprout administration</strong></> : <><span className="class-icon"><BookOpen size={18} /></span><ClassroomDropdown key={session.user.id} current={data.classroom} classrooms={classroom.classrooms} ready={ready} pending={pending} loading={classesLoading} error={classesError} onRefresh={refreshClasses} onSelect={selectClass} onCreate={openClasses} /></>}<span className="grade-tag" aria-label="Current section">{navigation.find(item => item.id === page)?.label}</span></div><div className="topbar-right"><span className="date-label">{date}</span></div></header>
-      <main id="main-content">
+      <main id="main-content" tabIndex={-1}>
         {page !== 'admin' && (authLoading || (session && (cloudLoading || cloudError))) && <div className={`connection-notice ${cloudError ? 'notice-error' : ''}`} role="status"><Cloud size={21} /><div><strong>{authLoading || cloudLoading ? 'Opening your garden…' : 'Let’s reconnect your classroom'}</strong>{cloudError && <p>{cloudError}</p>}</div>{cloudError && <><button className="button button-secondary button-small" onClick={classroom.retry}>Retry</button><button className="text-button" disabled={pending} onClick={signOut}>Sign out</button></>}</div>}
         {page !== 'admin' && ready && data.classroom.id === 'loading' && <section className="first-class-panel" aria-label="Create your first classroom"><Plant type="sunflower" points={20} animate={false} /><div><span className="eyebrow">A FRESH BEGINNING</span><h1>Your classroom starts here.</h1><p>Create a class, add your students, and give everyone a place to grow.</p><button className="button button-primary" onClick={openClasses}><Plus size={18} />Create your first class</button></div></section>}
         {page === 'admin' && isAdmin && <AdminView session={session} onSessionExpired={classroom.onSessionExpired} onToast={setToast} />}
@@ -144,6 +157,7 @@ export default function App() {
 
     {modal?.type === 'classes' && <ClassroomDialog classrooms={classroom.classrooms} activeId={data.classroom.id} pending={pending} ready={ready} session={session} loading={classesLoading} error={classesError} onRetry={refreshClasses} onClose={closeModal} onSelect={selectClass} onCreate={createClass} />}
     {cardStudent && <PlantCardDialog key={cardStudent.id} student={cardStudent} classroomName={data.classroom.name} onClose={closeModal} />}
+    {modal?.type === 'upgrade' && modal.classroomId === data.classroom.id && <PlantUpgradeDialog key={modal.key} upgrades={modal.upgrades} origins={modal.origins} returnFocus={modal.returnFocus} onClose={closeModal} onBackToGarden={() => { closeModal(); navigate('garden'); }} />}
     {modal?.type === 'auth' && <AuthDialog onClose={closeModal} onConnected={() => setModal(null)} onToast={setToast} />}
     {modal?.type === 'award' && <AwardDialog data={data} ids={modal.ids} pending={pending} ready={gardenReady} onClose={closeModal} onAward={award} />}
     {(modal?.type === 'add' || modal?.type === 'edit') && <StudentDialog student={modal.student} pending={pending} ready={gardenReady} onClose={closeModal} onSave={saveStudents} onRemove={student => setModal({ type: 'remove', student })} />}

@@ -68,6 +68,8 @@ test('direct watering uses the selected preset and ignores rapid repeated taps',
 test('watering everyone awards each student once and records each achievement', async ({ page }) => {
   const before = await storedGarden(page);
   await page.getByRole('button', { name: 'Water everyone', exact: true }).click();
+  await expect(page.locator('.plant-upgrade-dialog')).toBeVisible();
+  await page.getByRole('button', { name: 'Back to garden', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   const after = await storedGarden(page);
   expect(after.students.map(student => [student.id, student.points])).toEqual(before.students.map(student => [student.id, student.points + 10]));

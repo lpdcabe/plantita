@@ -55,9 +55,10 @@ test('all varieties grow slowly through earned stages without height resets or g
     expect(samples.at(-1).height).toBeGreaterThan(before[index].height + 6);
     expect(samples.every((value, i) => i === 0 || value.height >= samples[i - 1].height - .1), `${types[index]} should not shrink during growth`).toBe(true);
   }
-  await expect(page.locator('.plant-shape')).toHaveCount(7);
+  await expect(page.locator('.plant-grid .plant-shape')).toHaveCount(7);
   await expect(page.locator('.plant-art > svg.plant-is-growing')).toHaveCount(0);
   const after = await page.evaluate(measure);
+  await page.getByRole('button', { name: 'Back to garden', exact: true }).click();
   await page.locator('.garden-panel').screenshot({ path: '.local/screenshots/slow-growth-after.png' });
   await page.reload();
   await page.addStyleTag({ content: '.plant-foliage { animation: none !important; }' });
@@ -73,6 +74,7 @@ test('another watering continues from the current visible growth instead of rest
   const art = plant.locator('.plant-art > svg');
   await page.getByLabel('Watering points').fill('50');
   await plant.click();
+  await page.getByRole('button', { name: 'Back to garden', exact: true }).click();
   await expect(plant).toBeEnabled();
   const halfway = Number(await art.getAttribute('data-growth-points'));
   expect(halfway).toBeGreaterThan(45);
@@ -93,6 +95,7 @@ test('the Growing filter retains a plant until its bloom animation finishes', as
   await expect(page.locator('.plant-spot')).toHaveCount(1);
   await expect(page.locator('.plant-art > svg')).toHaveAttribute('data-growth-points', '100');
   await expect(page.locator('.plant-spot')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Back to garden', exact: true }).click();
   await page.getByRole('button', { name: /^In bloom/ }).click();
   await expect(page.locator('.plant-spot')).toHaveCount(1);
   await expect(page.locator('.plant-art > svg')).toHaveAttribute('data-growth-points', '100');

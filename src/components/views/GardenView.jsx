@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Flower2, Heart, Leaf, Maximize2, Minimize2, Moon, Plus, Search, Sparkles, Sprout, Sun, Type, X } from 'lucide-react';
 import Plant from '../Plant.jsx';
+import GardenSnow from '../GardenSnow.jsx';
 import { GardenBackdrop, WateringCan } from '../GardenScenery.jsx';
 import { nextStage, plantName, stageFor, REASONS } from '../../lib/garden.js';
 
@@ -75,7 +76,14 @@ export default function GardenView({ students = [], classroom, ready = true, pen
     if (!ready || pending || wateringLock.current) return;
     wateringLock.current = true; setWatering(true);
     let saved = false;
-    try { saved = await onAward?.(ids, Number(points), reason); }
+    const origins = {};
+    gardenRef.current?.querySelectorAll('.plant-spot[data-student-id]').forEach(spot => {
+      const art = spot.querySelector('.plant-art > svg');
+      if (!art) return;
+      const { left, top, width, height } = art.getBoundingClientRect();
+      origins[spot.dataset.studentId] = { left, top, width, height };
+    });
+    try { saved = await onAward?.(ids, Number(points), reason, origins); }
     finally {
       if (mounted.current) {
         const release = () => { wateringLock.current = false; setWatering(false); };
@@ -181,6 +189,7 @@ export default function GardenView({ students = [], classroom, ready = true, pen
     {fullscreenError && <div className="garden-fullscreen-error" role="status">{fullscreenError}<button type="button" aria-label="Dismiss full screen message" onClick={() => setFullscreenError('')}><X size={16} /></button></div>}
     <div className="garden-scene" ref={sceneRef}>
       <GardenBackdrop theme={theme} className="garden-backdrop" />
+      <GardenSnow />
       {goalParty && <div className="class-celebration" role="status"><div className="class-rainbow" /><div className="class-fireflies" />{[0,1,2,3,4,5].map(index => <span key={index} className="plant-friend" style={{ '--friend': index }} />)}<div className="class-celebration-message"><strong>We grew together!</strong><span>Our class reached {classroom.goal.toLocaleString()} points.</span></div></div>}
       <div className="garden-scene-heading"><span><Heart size={14} />A little care goes a long way.</span><span className="garden-weather">{theme === 'moonlight' ? <Moon size={14} /> : <Sun size={14} />}{weather}</span></div>
       {visibleStudents.length ? <div className="plant-grid" style={{ '--garden-columns': layout.columns, '--garden-rows': gridRows, gridTemplateColumns: `repeat(${layout.columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${gridRows}, minmax(0, 1fr))` }}>
@@ -190,7 +199,7 @@ export default function GardenView({ students = [], classroom, ready = true, pen
           const progress = next ? Math.min(100, Math.max(0, (student.points - stage.at) / (next.at - stage.at) * 100)) : 100;
           const celebrated = Boolean(celebration && (celebration.studentIds === 'all' || celebration.studentIds?.includes(student.id)));
           const grewStage = celebrated && celebration.previousPoints?.[student.id] !== undefined && stage.at > stageFor(celebration.previousPoints[student.id]).at;
-          return <button type="button" className={`plant-spot${celebrated ? ' is-celebrating' : ''}${grewStage ? ' is-growing' : ''}${playing?.id === student.id ? ' is-playing' : ''}`} key={student.id} style={{ '--plant-delay': `${index * -.43}s` }} aria-label={`${student.name}, ${plantName(student.plant)}, ${student.points} points. ${playMode ? 'Play with plant.' : 'Give points.'}`} disabled={!ready || pending || watering} onClick={() => playMode ? setPlaying({ id: student.id, key: Date.now() }) : water([student.id])} onPointerMove={tiltPlant} onPointerLeave={resetTilt} onBlur={resetTilt}>
+          return <button type="button" className={`plant-spot${celebrated ? ' is-celebrating' : ''}${grewStage ? ' is-growing' : ''}${playing?.id === student.id ? ' is-playing' : ''}`} key={student.id} data-student-id={student.id} style={{ '--plant-delay': `${index * -.43}s` }} aria-label={`${student.name}, ${plantName(student.plant)}, ${student.points} points. ${playMode ? 'Play with plant.' : 'Give points.'}`} disabled={!ready || pending || watering} onClick={() => playMode ? setPlaying({ id: student.id, key: Date.now() }) : water([student.id])} onPointerMove={tiltPlant} onPointerLeave={resetTilt} onBlur={resetTilt}>
             <span className="plant-art"><Plant seed={student.id} type={student.plant} points={student.points} happy={celebrated || playing?.id === student.id} /></span>
             {playing?.id === student.id && <span key={playing.key} className="plant-friend" aria-hidden="true" />}
             {showNames && <span className="plant-name"><span>{student.name}</span>{student.points >= 100 && <Flower2 size={12} />}</span>}

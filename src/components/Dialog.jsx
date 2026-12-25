@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export default function Dialog({ title, subtitle, children, onClose, wide = false }) {
+export default function Dialog({ title, subtitle, children, onClose, wide = false, className = '', backdropClassName = '', returnFocus }) {
   const dialogRef = useRef(null);
   const onCloseRef = useRef(onClose);
   const previousFocusRef = useRef(null);
@@ -20,13 +20,19 @@ export default function Dialog({ title, subtitle, children, onClose, wide = fals
   }, []);
 
   useEffect(() => {
-    previousFocusRef.current = document.activeElement;
+    previousFocusRef.current = returnFocus || document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = previousOverflow;
       const previousFocus = previousFocusRef.current;
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected && !previousFocus.matches(':disabled')) previousFocus.focus({ preventScroll: true });
+      else if (returnFocus) {
+        // An early dismissal can precede the watering lock being released, and
+        // a completed bloom can disappear from the Growing filter altogether.
+        const fallback = document.fullscreenElement?.querySelector('.garden-search input') || document.querySelector('#main-content');
+        fallback?.focus({ preventScroll: true });
+      }
     };
   }, []);
 
@@ -70,10 +76,10 @@ export default function Dialog({ title, subtitle, children, onClose, wide = fals
   }, [portalHost]);
 
   return createPortal(
-    <div className="dialog-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose?.(); }}>
+    <div className={`dialog-backdrop ${backdropClassName}`} onMouseDown={event => { if (event.target === event.currentTarget) onClose?.(); }}>
       <section
         ref={dialogRef}
-        className={`dialog-card${wide ? ' dialog-wide' : ''}`}
+        className={`dialog-card${wide ? ' dialog-wide' : ''} ${className}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
