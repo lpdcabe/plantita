@@ -29,3 +29,17 @@ test('roll, stack and clear garden snow without awarding points', async ({ page 
   await plant.click();
   await expect(page.getByRole('button', { name: /^Emma, .*, 155 points/ })).toBeVisible();
 });
+
+test('open garden responds without watering the selected student', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Search garden').fill('Emma');
+  const scene = page.locator('.garden-scene');
+  await scene.scrollIntoViewIfNeeded();
+  const { width, height } = await scene.boundingBox();
+  await scene.click({ position: { x: width * .74, y: 85 } });
+  await expect(scene.locator('.sky-sparks')).toBeAttached();
+  await expect(scene.locator('.scenery-clouds')).toHaveAttribute('style', /translate/);
+  await scene.click({ position: { x: width * .74, y: height - 60 } });
+  await expect(scene.locator('.wildflower')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Emma, .*, 145 points/ })).toBeEnabled();
+});

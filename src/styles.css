@@ -148,8 +148,8 @@ h1 { font-family: 'DM Serif Display', Georgia, serif; font-size: 38px; font-weig
 .garden-scene-heading > span { display: inline-flex; align-items: center; gap: 6px; }
 .garden-scene-heading .garden-weather { font-size: 10px; color: #8a9d72; }
 .plant-grid { height: 100%; min-height: 0; width: 100%; display: grid; grid-template-columns: repeat(var(--garden-columns, 4), minmax(0, 1fr)); grid-template-rows: repeat(var(--garden-rows, 2), minmax(0, 1fr)); gap: 14px; align-content: stretch; }
-.plant-spot { position: relative; min-width: 0; min-height: 0; height: 100%; padding: 8px 9px 9px; display: grid; grid-template-rows: minmax(0,1fr) auto auto auto 3px; justify-items: center; border-radius: 16px; border: 1px solid transparent; background: #ffffff0a; color: #597647; transform-style: preserve-3d; }
-.plant-spot:hover:not(:disabled), .plant-spot:focus-visible { background: #fffef74d; border-color: #fffff47a; box-shadow: 0 5px 18px #607e3020; }
+.plant-spot { position: relative; min-width: 0; min-height: 0; height: 100%; padding: 8px 9px 9px; display: grid; grid-template-rows: minmax(0,1fr) auto auto auto 3px; justify-items: center; border-radius: 16px; border: 1px solid transparent; background: transparent; color: #597647; max-height: 312px; width: min(100%, 220px); align-self: end; justify-self: center; transform-style: preserve-3d; }
+.plant-spot:focus-visible { outline: 2px dashed #38644c; outline-offset: -2px; }
 .plant-art { min-height: 0; height: 100%; width: 100%; display: flex; align-items: flex-end; justify-content: center; transform: perspective(500px) rotateY(var(--tilt-x, 0deg)) rotateX(var(--tilt-y, 0deg)); transition: transform .16s ease; }
 .plant-art > svg { height: 100%; max-height: 176px; width: 100%; max-width: 156px; overflow: visible; }
 .plant-name { min-width: 0; max-width: 100%; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 4px 9px; border: 1px solid #d8e2bc; border-radius: 6px; background: #fffef1ef; font-size: 13px; font-weight: 650; line-height: 1.25; color: #4d693b; box-shadow: 0 2px 2px #58702a08; }
@@ -161,7 +161,7 @@ h1 { font-family: 'DM Serif Display', Georgia, serif; font-size: 38px; font-weig
 .plant-mini-progress { width: 58px; height: 3px; background: #8aa95825; border-radius: 3px; overflow: hidden; }
 .plant-mini-progress > span { display: block; height: 100%; border-radius: inherit; background: #a3b96c; transition: width .4s ease; }
 .plant-hover { position: absolute; z-index: 3; left: 50%; top: 5px; display: flex; align-items: center; gap: 3px; width: max-content; max-width: calc(100% - 8px); border-radius: 5px; padding: 5px 7px; color: #fffde8; background: #4b703f; font-size: 9px; box-shadow: 0 3px 7px #23402a18; opacity: 0; transform: translate(-50%, 5px); transition: opacity .17s, transform .17s; pointer-events: none; }
-.plant-spot:hover .plant-hover, .plant-spot:focus-visible .plant-hover { opacity: 1; transform: translate(-50%, 0); }
+.plant-spot:focus-visible .plant-hover { opacity: 1; transform: translate(-50%, 0); }
 .plant-foliage { animation: leaf-sway 5.5s ease-in-out infinite alternate; animation-delay: var(--plant-delay, 0s); transform-origin: 80px 145px; }
 .plant-eyes { transform-origin: 80px 160px; animation: blink 7s infinite; animation-delay: var(--plant-delay, 0s); }
 @keyframes leaf-sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
@@ -211,7 +211,7 @@ h1 { font-family: 'DM Serif Display', Georgia, serif; font-size: 38px; font-weig
 .theme-moonlight .plant-growth { color: #bbcfac; }
 .theme-moonlight .plant-mini-progress { background: #cbd6ae33; }
 .theme-moonlight .plant-mini-progress > span { background: #c0cf83; }
-.theme-moonlight .plant-spot:hover:not(:disabled) { background: #f1f6d51c; border-color: #d4e4b03d; }
+
 .garden-panel:fullscreen { width: 100%; height: 100%; border: 0; border-radius: 0; display: flex; flex-direction: column; overflow: hidden; }
 .garden-panel:fullscreen .garden-scene { flex: 1 1 0; height: auto; min-height: 0; }
 .garden-panel:fullscreen .garden-toolbar { padding: 14px 28px; }

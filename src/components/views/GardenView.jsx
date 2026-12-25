@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Flower2, Heart, Leaf, Maximize2, Minimize2, Moon, Plus, Search, Sparkles, Sprout, Sun, Type, X } from 'lucide-react';
 import Plant from '../Plant.jsx';
 import GardenSnow from '../GardenSnow.jsx';
-import { GardenBackdrop, WateringCan } from '../GardenScenery.jsx';
+import InteractiveBackdrop from '../InteractiveBackdrop.jsx';
+import { WateringCan } from '../GardenScenery.jsx';
 import { nextStage, plantName, stageFor, REASONS } from '../../lib/garden.js';
 
 const FILTERS = [{ id: 'all', label: 'All plants' }, { id: 'growing', label: 'Growing' }, { id: 'bloom', label: 'In bloom' }];
@@ -188,7 +189,7 @@ export default function GardenView({ students = [], classroom, ready = true, pen
     </div>
     {fullscreenError && <div className="garden-fullscreen-error" role="status">{fullscreenError}<button type="button" aria-label="Dismiss full screen message" onClick={() => setFullscreenError('')}><X size={16} /></button></div>}
     <div className="garden-scene" ref={sceneRef}>
-      <GardenBackdrop theme={theme} className="garden-backdrop" />
+      <InteractiveBackdrop key={theme} theme={theme} rows={gridRows} />
       <GardenSnow />
       {goalParty && <div className="class-celebration" role="status"><div className="class-rainbow" /><div className="class-fireflies" />{[0,1,2,3,4,5].map(index => <span key={index} className="plant-friend" style={{ '--friend': index }} />)}<div className="class-celebration-message"><strong>We grew together!</strong><span>Our class reached {classroom.goal.toLocaleString()} points.</span></div></div>}
       <div className="garden-scene-heading"><span><Heart size={14} />A little care goes a long way.</span><span className="garden-weather">{theme === 'moonlight' ? <Moon size={14} /> : <Sun size={14} />}{weather}</span></div>
