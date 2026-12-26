@@ -76,9 +76,7 @@ test('public landing stays responsive and cannot expose classrooms via old demo 
   await page.getByLabel('Plant growth illustration').fill('180');
   await page.getByRole('button', { name: 'Show moonlight illustration', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Show moonlight illustration', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  const summary = page.locator('details summary').first();
-  await summary.click();
-  await expect(page.locator('details').first()).toHaveAttribute('open', '');
+  await expect(page.locator('#questions, a[href="#questions"]')).toHaveCount(0);
   await mkdir('.local/screenshots', { recursive: true });
   await page.screenshot({ path: '.local/screenshots/landing-mobile.png', fullPage: true });
   await page.setViewportSize({ width: 1440, height: 1000 });

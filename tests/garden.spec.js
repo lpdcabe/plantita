@@ -18,7 +18,7 @@ async function navigate(page, label) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Our little garden');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Our class garden');
   await expect(plantButton(page, 'Emma', 145)).toBeEnabled();
   expect((await storedGarden(page)).students).toHaveLength(12);
 });
@@ -49,8 +49,9 @@ test('individual points persist after reload', async ({ page }) => {
   await expect(plantButton(page, 'Emma', 155)).toBeVisible();
 });
 
-test('direct watering uses the selected preset and ignores rapid repeated taps', async ({ page }) => {
-  await page.getByLabel('Watering reason').selectOption('Extra effort');
+test('direct watering uses the typed reason and ignores rapid repeated taps', async ({ page }) => {
+  await page.getByLabel('Watering reason').fill('Extra effort');
+  await page.getByLabel('Watering points').fill('15');
   const plant = page.locator('.plant-spot').filter({ has: page.locator('.plant-name', { hasText: 'Emma' }) });
   await plant.evaluate(element => { element.click(); element.click(); element.click(); });
   await expect(plantButton(page, 'Emma', 160)).toBeVisible();
@@ -66,6 +67,7 @@ test('direct watering uses the selected preset and ignores rapid repeated taps',
 });
 
 test('watering everyone awards each student once and records each achievement', async ({ page }) => {
+  await page.getByLabel('Watering reason').fill('Class reading challenge');
   const before = await storedGarden(page);
   await page.getByRole('button', { name: 'Water everyone', exact: true }).click();
   await expect(page.locator('.plant-upgrade-dialog')).toBeVisible();
@@ -74,6 +76,7 @@ test('watering everyone awards each student once and records each achievement', 
   const after = await storedGarden(page);
   expect(after.students.map(student => [student.id, student.points])).toEqual(before.students.map(student => [student.id, student.points + 10]));
   expect(after.activities.length).toBe(before.activities.length + before.students.length);
+  expect(after.activities.slice(0, before.students.length).every(activity => activity.reason === 'Class reading challenge')).toBe(true);
   expect(after.activities.slice(0, before.students.length).map(activity => activity.studentId).sort()).toEqual(before.students.map(student => student.id).sort());
   await page.reload();
   for (const student of before.students) {

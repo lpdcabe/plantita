@@ -101,15 +101,6 @@ body:has(.lp-page) .toast { left: 50%; }
 .lp-kindness-heart.is-filled > svg { fill: currentColor; }
 .lp-kindness h2 { font-size: 28px; margin-top: 12px; }
 .lp-kindness p { max-width: 490px; margin: 13px auto 0; color: #8a977a; font-size: 12px; line-height: 1.9; }
-.lp-page .lp-faq { max-width: 780px; }
-.lp-faq-list { border-top: 1px solid #e3e8da; }
-.lp-faq-list details { border-bottom: 1px solid #e3e8da; padding: 0 5px; }
-.lp-faq-list summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; cursor: pointer; list-style: none; min-height: 66px; padding: 18px 0; font-size: 13px; font-weight: 550; color: #58704c; }
-.lp-faq-list summary::-webkit-details-marker { display: none; }
-.lp-faq-list summary > svg { color: #98aa84; transition: transform .2s; }
-.lp-faq-list details[open] summary > svg { transform: rotate(180deg); }
-.lp-faq-list summary:focus-visible { outline: 3px solid #85a865; outline-offset: 3px; border-radius: 4px; }
-.lp-faq-list details p { font-size: 12px; line-height: 1.9; padding: 0 33px 21px 0; color: #829175; }
 .lp-final-cta { text-align: center; padding: 10px 25px 76px; }
 .lp-cta-sprout { display: inline-flex; align-items: center; justify-content: center; width: 57px; height: 57px; border-radius: 50%; background: #edf3e3; color: #91a975; }
 .lp-final-cta h2 { margin-top: 17px; }
@@ -202,8 +193,6 @@ body:has(.lp-page) .toast { left: 50%; }
   .lp-kindness { padding: 32px 23px; }
   .lp-kindness h2 { font-size: 25px; }
   .lp-kindness p { font-size: 11px; }
-  .lp-faq-list summary { font-size: 12px; gap: 15px; }
-  .lp-faq-list details p { font-size: 11px; padding-right: 10px; }
   .lp-final-cta { padding: 5px 18px 48px; }
   .lp-final-cta p { font-size: 12px; }
   .lp-page .lp-footer { min-height: 83px; gap: 10px; }

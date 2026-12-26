@@ -204,7 +204,8 @@ test('an initial cloud error prevents edits and Retry recovers the saved classro
   await expect(page.locator('.class-switch')).toHaveText('Cloud Garden Class');
   await expect(page.getByText('Classroom is temporarily unavailable. Please retry.', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Add student', exact: true })).toBeEnabled();
-  await expect(page.getByRole('button', { name: 'Give points', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Give points', exact: true })).toHaveCount(0);
+  await expect(page.locator('.stats-grid')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Cloud Lily, Tulip, 45 points. Give points.', exact: true })).toBeEnabled();
   expect(control.apiCalls.filter(call => call.path === '/api/classroom').length).toBeGreaterThanOrEqual(2);
   expect(control.apiCalls.every(call => call.authorization === `Bearer ${accessToken}`)).toBe(true);

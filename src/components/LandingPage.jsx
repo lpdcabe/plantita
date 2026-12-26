@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, BookOpen, Check, ChevronDown, Flower2, Heart, Leaf, Printer, ShieldCheck, Sparkles, Sprout, Sun, Users } from 'lucide-react';
+import { ArrowDown, ArrowRight, BookOpen, Check, Flower2, Heart, Leaf, Printer, ShieldCheck, Sparkles, Sprout, Sun, Users } from 'lucide-react';
 import { GardenBackdrop, SproutLogo } from './GardenScenery.jsx';
 import Plant from './Plant.jsx';
 import { plantName, stageFor } from '../lib/garden.js';
@@ -15,15 +15,6 @@ const STEPS = [
   { icon: Sprout, title: 'Make room to grow', text: 'Create your class and give every student a plant of their own. Choose from 11 little personalities.' },
   { icon: Heart, title: 'Notice the little wins', text: 'Celebrate homework, kindness, and extra effort with growth points. A little encouragement goes a long way.' },
   { icon: Flower2, title: 'Watch their effort bloom', text: 'See plants grow, earn cheerful decorations, and celebrate the milestones your class reaches together.' },
-];
-
-const QUESTIONS = [
-  ['How do I get a teacher account?', 'Your school administrator creates your account and shares your sign-in details with you. Public registration is not available.'],
-  ['Do my students need an account?', 'No. You manage your classroom from your teacher account. Add student names or nicknames, choose their plants, and celebrate their effort together.'],
-  ['What can I give growth points for?', 'Homework, helping a friend, teamwork, extra effort, or a reason of your own. Choose between 1 and 100 points for one student or the whole class.'],
-  ['Will a plant wilt if a student misses homework?', 'No. Plants keep their earned growth. Sprout is a place to celebrate progress, with room for every child to grow at their own pace.'],
-  ['Can I use Sprout with more than one class?', 'Yes. Create and switch between classes from your account. Each class has its own students, garden, and shared goal.'],
-  ['Can I open my classroom on another device?', 'Yes. Sign in to the same teacher account to open your saved classrooms. The garden also has a full-screen view for sharing with your class.'],
 ];
 
 export default function LandingPage({ onSignIn, onAdminSignIn, authLoading = false }) {
@@ -55,7 +46,7 @@ export default function LandingPage({ onSignIn, onAdminSignIn, authLoading = fal
     <a className="lp-skip" href="#landing-content">Skip to content</a>
     <header className="lp-header">
       <a className="lp-brand" href="#welcome" aria-label="Sprout home"><SproutLogo /><span>sprout<span>.</span></span></a>
-      <nav className="lp-nav" aria-label="Website navigation"><a href="#how-it-works">How it works</a><a href="#made-for-your-class">Why Sprout</a><a href="#questions">Questions</a></nav>
+      <nav className="lp-nav" aria-label="Website navigation"><a href="#how-it-works">How it works</a><a href="#made-for-your-class">Why Sprout</a></nav>
       <button type="button" className="lp-signin" onClick={onSignIn} disabled={authLoading}>Sign in<ArrowRight size={16} aria-hidden="true" /></button>
     </header>
 
@@ -101,7 +92,6 @@ export default function LandingPage({ onSignIn, onAdminSignIn, authLoading = fal
 
       <section className="lp-kindness"><button type="button" className={`lp-kindness-heart${heartFilled ? ' is-filled' : ''}`} aria-label="Administrator sign-in" aria-haspopup="dialog" disabled={authLoading} onClick={activateHeart} onBlur={() => { lastHeartTap.current = null; }}><Heart size={28} strokeWidth={1.5} aria-hidden="true" /></button><h2>Every child grows at their own pace.</h2><p>Plants never wilt for missed homework. There is always another little win to celebrate.</p></section>
 
-      <section className="lp-section lp-faq" id="questions" aria-labelledby="lp-faq-title"><div className="lp-section-heading"><span className="lp-eyebrow">A FEW THINGS YOU MIGHT BE WONDERING</span><h2 id="lp-faq-title">Before we get growing.</h2></div><div className="lp-faq-list">{QUESTIONS.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown size={18} aria-hidden="true" /></summary><p>{answer}</p></details>)}</div></section>
 
       <section className="lp-final-cta"><span className="lp-cta-sprout"><Sprout size={30} strokeWidth={1.6} aria-hidden="true" /></span><h2>A fresh beginning<br />for your little growers.</h2><p>Your class. Their plants. So many possibilities.</p><button type="button" className="lp-button lp-button-primary" onClick={onSignIn} disabled={authLoading}>Sign in to your classroom<ArrowRight size={18} aria-hidden="true" /></button><span className="lp-cta-note">Need an account? Ask your school administrator.</span></section>
     </main>

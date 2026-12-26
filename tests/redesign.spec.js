@@ -127,8 +127,7 @@ test('native theme selection persists and names toggle keeps plant controls acce
 
 test('a whitespace-only award reason is rejected without losing the garden or changing points', async ({ page }) => {
   const before = await page.evaluate(key => localStorage.getItem(key), STORE);
-  await page.getByLabel('Watering reason').selectOption('custom');
-  await page.getByLabel('Custom watering reason').fill('   ');
+  await page.getByLabel('Watering reason').fill('   ');
   await page.getByRole('button', { name: 'Grower 01, Sunflower, 120 points. Give points.', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByText(/Choose 1.100 points and tell us what/)).toBeVisible();

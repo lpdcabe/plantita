@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, Check, ChevronDown, CircleHelp, Cloud, Flower2, Heart, LogOut, Menu, Plus, Settings2, ShieldCheck, Sparkles, Sprout, Sun, Trophy, Users, X } from 'lucide-react';
-import { SproutLogo, WateringCan } from './components/GardenScenery.jsx';
+import { ArrowRight, BookOpen, Check, ChevronDown, CircleHelp, Cloud, Flower2, Heart, LogOut, Menu, Plus, Settings2, ShieldCheck, Sparkles, Sprout, Trophy, Users, X } from 'lucide-react';
+import { SproutLogo } from './components/GardenScenery.jsx';
 import Plant from './components/Plant.jsx';
 import Dialog from './components/Dialog.jsx';
 import AuthDialog from './components/AuthDialog.jsx';
@@ -21,12 +21,13 @@ import { useClassroom } from './lib/hooks.js';
 import { plantUpgrades } from './lib/plantUpgrades.js';
 
 const NAV = [{ id: 'garden', label: 'My garden', icon: Sprout }, { id: 'students', label: 'Students', icon: Users }, { id: 'growth', label: 'Growth board', icon: Trophy }];
-const TITLES = { garden: ['Our little garden', 'Big things start with a little care. Let’s grow something wonderful.'], students: ['Meet our little growers', 'A plant for every student. A fresh opportunity to grow, every day.'], growth: ['Look how far we’ve grown', 'Celebrate the effort, the kindness, and all the little steps along the way.'] };
+const TITLES = { students: ['Meet our little growers', 'A plant for every student. A fresh opportunity to grow, every day.'], growth: ['Look how far we’ve grown', 'Celebrate the effort, the kindness, and all the little steps along the way.'] };
 
 export default function App() {
   const classroom = useClassroom();
   const { data, session, account, ready, pending, cloudError, cloudLoading, authLoading, syncError, toast, setToast } = classroom;
   const [page, setPage] = useState('garden');
+  const [gardenHeader, setGardenHeader] = useState(null);
   const [modal, setModal] = useState(null);
   const cardStudent = modal?.type === 'plant-card' && modal.classroomId === data.classroom.id ? data.students.find(student => student.id === modal.studentId) : null;
   const [mobileNav, setMobileNav] = useState(false);
@@ -37,7 +38,6 @@ export default function App() {
   const gardenReady = ready && data.classroom.id !== 'loading';
   const navRef = useRef(null);
   const total = data.students.reduce((sum, student) => sum + student.points, 0);
-  const blooming = data.students.filter(student => student.points >= 100).length;
   const goalPercent = Math.min(100, Math.round(total / data.classroom.goal * 100));
   const isAdmin = account?.canManageAccounts === true;
   const navigation = isAdmin ? [{ id: 'admin', label: 'Administration', icon: ShieldCheck }, ...NAV] : NAV;
@@ -133,18 +133,18 @@ export default function App() {
     </aside>
 
     <div className="workspace" inert={mobileNav || undefined}>
-      <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" aria-label="Open navigation" aria-expanded={mobileNav} onClick={() => setMobileNav(true)}><Menu size={22} /></button>{page === 'admin' ? <><span className="class-icon"><ShieldCheck size={18} /></span><strong className="admin-topbar-title">Sprout administration</strong></> : <><span className="class-icon"><BookOpen size={18} /></span><ClassroomDropdown key={session.user.id} current={data.classroom} classrooms={classroom.classrooms} ready={ready} pending={pending} loading={classesLoading} error={classesError} onRefresh={refreshClasses} onSelect={selectClass} onCreate={openClasses} /></>}<span className="grade-tag" aria-label="Current section">{navigation.find(item => item.id === page)?.label}</span></div><div className="topbar-right"><span className="date-label">{date}</span></div></header>
+      <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" aria-label="Open navigation" aria-expanded={mobileNav} onClick={() => setMobileNav(true)}><Menu size={22} /></button>{page === 'admin' ? <><span className="class-icon"><ShieldCheck size={18} /></span><strong className="admin-topbar-title">Sprout administration</strong></> : <><span className="class-icon"><BookOpen size={18} /></span><ClassroomDropdown key={session.user.id} current={data.classroom} classrooms={classroom.classrooms} ready={ready} pending={pending} loading={classesLoading} error={classesError} onRefresh={refreshClasses} onSelect={selectClass} onCreate={openClasses} /></>}<span className="grade-tag" aria-label="Current section">{navigation.find(item => item.id === page)?.label}</span></div>
+        {page === 'garden' && <div className="garden-header-slot" ref={setGardenHeader} />}
+        <div className="topbar-right"><span className="date-label">{date}</span></div></header>
       <main id="main-content" tabIndex={-1}>
         {page !== 'admin' && (authLoading || (session && (cloudLoading || cloudError))) && <div className={`connection-notice ${cloudError ? 'notice-error' : ''}`} role="status"><Cloud size={21} /><div><strong>{authLoading || cloudLoading ? 'Opening your garden…' : 'Let’s reconnect your classroom'}</strong>{cloudError && <p>{cloudError}</p>}</div>{cloudError && <><button className="button button-secondary button-small" onClick={classroom.retry}>Retry</button><button className="text-button" disabled={pending} onClick={signOut}>Sign out</button></>}</div>}
         {page !== 'admin' && ready && data.classroom.id === 'loading' && <section className="first-class-panel" aria-label="Create your first classroom"><Plant type="sunflower" points={20} animate={false} /><div><span className="eyebrow">A FRESH BEGINNING</span><h1>Your classroom starts here.</h1><p>Create a class, add your students, and give everyone a place to grow.</p><button className="button button-primary" onClick={openClasses}><Plus size={18} />Create your first class</button></div></section>}
         {page === 'admin' && isAdmin && <AdminView session={session} onSessionExpired={classroom.onSessionExpired} onToast={setToast} />}
         {page !== 'admin' && data.classroom.id !== 'loading' && <>
-        <div className="page-heading"><div><div className="eyebrow"><span /> A PLACE FOR EVERY LITTLE GROWER</div><h1>{title}<span className="heading-flower"><Flower2 size={32} strokeWidth={1.4} /></span></h1><p>{subtitle}</p></div><div className="heading-actions"><button className="button button-secondary" disabled={!gardenReady || pending} onClick={() => openModal({ type: 'add' })}><Plus size={18} />Add student</button><button className="button button-primary" disabled={!gardenReady || pending || !data.students.length} onClick={() => { if (page === 'garden') { const tools = document.getElementById('garden-watering-tools'); tools?.scrollIntoView({ block: 'center' }); tools?.querySelector('select')?.focus({ preventScroll: true }); } else openModal({ type: 'award', ids: 'all' }); }}><WateringCan className="button-watering" />Give points</button></div></div>
-
-        <div className="stats-grid"><div className="stat-card"><span className="stat-icon sage"><Users size={23} /></span><div><span className="stat-label">Little gardeners</span><strong>{data.students.length}<small>growing together</small></strong></div></div><div className="stat-card"><span className="stat-icon peach"><Sun size={24} /></span><div><span className="stat-label">Growth points</span><strong>{total.toLocaleString()}<small>small efforts, big things</small></strong></div></div><div className="stat-card"><span className="stat-icon lavender"><Flower2 size={24} /></span><div><span className="stat-label">Plants in bloom</span><strong>{blooming}<small>{blooming ? 'a little reason to smile' : 'good things are growing'}</small></strong></div></div></div>
+        {page !== 'garden' && <div className="page-heading"><div><div className="eyebrow"><span /> A PLACE FOR EVERY LITTLE GROWER</div><h1>{title}<span className="heading-flower"><Flower2 size={32} strokeWidth={1.4} /></span></h1><p>{subtitle}</p></div><div className="heading-actions"><button className="button button-secondary" disabled={!gardenReady || pending} onClick={() => openModal({ type: 'add' })}><Plus size={18} />Add student</button></div></div>}
 
         {page === 'garden' && <>
-          <GardenView key={data.classroom.id} students={data.students} classroom={data.classroom} ready={gardenReady} pending={pending} onAward={award} onAdd={() => gardenReady ? openModal({ type: 'add' }) : openClasses()} onThemeChange={theme => classroom.saveSettings({ theme })} celebration={celebration} />
+          <GardenView headerSlot={gardenHeader} key={data.classroom.id} students={data.students} classroom={data.classroom} ready={gardenReady} pending={pending} onAward={award} onAdd={() => gardenReady ? openModal({ type: 'add' }) : openClasses()} onThemeChange={theme => classroom.saveSettings({ theme })} celebration={celebration} />
           <div className="garden-bottom-grid"><section className="class-goal-panel"><span className="goal-icon"><Trophy size={26} /></span><div className="goal-copy"><span className="eyebrow">OUR SHARED MILESTONE</span><h2>{total >= data.classroom.goal ? 'Look what we grew together!' : 'A little from all of us.'}</h2><p>{total >= data.classroom.goal ? 'Your class reached its goal. Time for a new beginning.' : `${Math.max(0, data.classroom.goal - total).toLocaleString()} more points to our class goal.`}</p></div><div className="goal-progress"><div className="goal-numbers"><strong>{total.toLocaleString()}<span> / {data.classroom.goal.toLocaleString()} pts</span></strong><span>{goalPercent}%</span></div><Progress label="Class goal" value={total} max={data.classroom.goal} /></div><button className="icon-button" aria-label="Edit class goal" onClick={() => openModal({ type: 'settings' })}><Settings2 size={18} /></button></section><section className="garden-tip-panel"><Sparkles size={24} /><div><h3>Celebrate the little things.</h3><p>Homework, helping hands, or giving it another try. Every effort counts.</p></div></section></div>
           <section className="growth-guide" aria-label="Plant growth stages"><span className="guide-intro"><Sprout size={21} /><strong>From little seeds<br />to big possibilities.</strong></span><div className="guide-stages">{STAGES.map((stage, index) => <div className="guide-stage" key={stage.at}><span className={`stage-dot stage-${index}`}>{index === 0 ? <span className="seed-icon" /> : index < 3 ? <Sprout size={18} /> : <Flower2 size={18} />}</span><span>{stage.name}<small>{stage.at === 0 ? 'A fresh start' : `${stage.at}+ points`}</small></span>{index < STAGES.length - 1 && <span className="stage-line" />}</div>)}</div><button className="icon-button" aria-label="Learn about growth stages" onClick={() => openModal({ type: 'help' })}><CircleHelp size={19} /></button></section>
         </>}

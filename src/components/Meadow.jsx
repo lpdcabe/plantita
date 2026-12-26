@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 
 function Orchard({ x, scale, night, peach }) {
   return <g transform={'translate('+x+' 289) scale('+scale+' '+Math.abs(scale)+')'}>
@@ -41,6 +41,37 @@ export default function Meadow({ theme, ref, rows, children }) {
   const size = Math.min(1,width/760);
   const sunX = width*.81;
   const sunY = sunset ? 149 : rows > 1 ? 128 : 95;
+  const previous = useRef({ theme, night, sunY });
+  useLayoutEffect(() => {
+    const from = previous.current;
+    previous.current = { theme, night, sunY };
+    if (from.theme === theme || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const lights = ref.current.querySelectorAll('.sky-orbit');
+    const entering = lights[Number(night)];
+    const leaving = lights[Number(from.night)];
+    const position = (x, y) => x * width + 'px ' + y + 'px';
+    const timing = { duration: 2100, easing: 'cubic-bezier(.35,0,.25,1)' };
+    const animations = [];
+    if (night !== from.night) {
+      animations.push(leaving.animate([
+        { translate: position(.81, from.sunY), opacity: 1 },
+        { translate: position(1.03, 255), opacity: 0 },
+      ], { duration: 1050, easing: 'ease-in' }));
+      // Sample a parabolic arc from the eastern horizon to the resting position.
+      const arc = Array.from({ length: 41 }, (_, i) => {
+        const t = i / 40;
+        const y = 233 + (sunY - 233) * t - 310 * t * (1 - t);
+        return { translate: position(.015 + .795 * t, y), opacity: Math.min(1, t * 6) };
+      });
+      animations.push(entering.animate(arc, timing));
+    } else {
+      animations.push(entering.animate([
+        { translate: position(.81, from.sunY) },
+        { translate: position(.81, sunY) },
+      ], { ...timing, duration: 1600 }));
+    }
+    return () => animations.forEach(animation => animation.cancel());
+  }, [theme, night, sunY, width, ref]);
   const paint = name => 'url(#'+id+name+')';
   return <svg ref={ref} className="garden-backdrop" viewBox={'0 0 '+width+' '+height} preserveAspectRatio="none" aria-hidden="true">
     <defs>
@@ -50,21 +81,32 @@ export default function Meadow({ theme, ref, rows, children }) {
       <path id={id+'cloud'} d="M0 0 C-17 0 -15 -22 3 -23 C6 -52 46 -53 55 -31 C73 -43 96 -31 96 -15 C121 -14 119 0 103 0Z"/>
     </defs>
     <rect width={width} height="300" fill={paint('sky')}/>
-    <g transform={'translate('+sunX+' '+sunY+') scale('+(small ? .72:1)+')'}>
-      <g className="scenery-light" style={{transformOrigin:'0 0'}}>
-        <circle r="144" fill={paint('halo')} opacity={night ? .38:1}/>
-        <circle r="36" fill={night?'#fffad8':'#ffdb78'} stroke="#fff9da" strokeWidth="3"/>
-        {night ? <circle cx="14" cy="-9" r="31" fill="#506683"/> : <g stroke="#fff7cc" strokeWidth="4" strokeLinecap="round">
-          {Array.from({length:12},(_,i)=><path key={i} transform={'rotate('+i*30+')'} d="M0 -46v-8"/>)}
-        </g>}
+    <g className="sky-stars" fill="#fffbd7" opacity={night ? .95 : 0}>
+      {Array.from({length: 36}, (_, i) => <circle key={i} cx={width*((i*37)%101)/101} cy={16+(i*47)%136} r={i%5 ? 1 : 2}/>)}
+    </g>
+    <g className="scenery-light" style={{transformOrigin: sunX+'px '+sunY+'px'}}>
+      <g className="sky-orbit" style={{translate: sunX+'px '+sunY+'px'}} opacity={night ? 0 : 1}>
+        <g transform={small ? 'scale(.72)' : undefined}>
+          <circle r="144" fill={paint('halo')}/>
+          <circle r="36" fill={sunset ? '#ffae5d' : '#ffdb78'} stroke="#fff9da" strokeWidth="3"/>
+          <g stroke="#fff7cc" strokeWidth="4" strokeLinecap="round">
+            {Array.from({length:12},(_,i)=><path key={i} transform={'rotate('+i*30+')'} d="M0 -46v-8"/>)}
+          </g>
+        </g>
+      </g>
+      <g className="sky-orbit" style={{translate: sunX+'px '+sunY+'px'}} opacity={night ? 1 : 0}>
+        <g transform={small ? 'scale(.72)' : undefined}>
+          <circle r="124" fill={paint('halo')} opacity=".38"/>
+          <path d="M14 -34 A37 37 0 1 0 36 9 A31 31 0 0 1 14 -34" fill="#fffad8"/>
+        </g>
       </g>
     </g>
     <g className="scenery-clouds" fill="#fffef4" opacity={night ? .15:.76}>
       {[[.1,114,.94],[.45,80,.58],[.67,146,.72],[.91,154,.48]].map(([x,y,s],i)=><use key={i} href={'#'+id+'cloud'} transform={'translate('+width*x+' '+y+') scale('+s*(small ? .57:1)+')'}/>)}
     </g>
-    {!night && <g stroke="#507c79" strokeWidth="2" strokeLinecap="round" fill="none" opacity=".74" transform={'translate('+width*.35+' 119)'}>
+    <g className="sky-birds" stroke="#507c79" strokeWidth="2" strokeLinecap="round" fill="none" opacity={night ? 0 : .74} transform={'translate('+width*.35+' 119)'}>
       <path d="M-10 0Q-4 -2 0 4Q4 -2 10 0M13 -13q5 -1 8 4q2 -5 7 -5M-26 12q4 -1 6 3q3 -4 7 -3"/>
-    </g>}
+    </g>
     <g transform={'scale('+width/1100+' 1)'}>
       <path fill={palette[2]} d="M0 199Q112 115 236 182T470 184Q561 105 688 180T946 164Q1002 133 1100 164V300H0Z"/>
       <path fill={palette[3]} d="M0 181Q145 228 308 183T606 211Q757 234 894 185T1100 200V310H0Z"/>
@@ -92,15 +134,16 @@ export default function Meadow({ theme, ref, rows, children }) {
       <path d="M0 0q-2 -8 -7 -8M1 0q1 -9 6 -11" stroke={night?'#9fb58e':'#7ca660'} strokeWidth="2" fill="none"/>
       {i%3!==0 && <circle cy="-9" r="3.4" fill={i%2?'#fffbed':'#f7b06e'}/>}
     </g>)}
-    <g className={night?'scenery-fireflies':'scenery-butterflies'}>
+    {[false,true].map(afterDark => <g key={String(afterDark)} opacity={night === afterDark ? 1 : 0} className={afterDark?'scenery-fireflies':'scenery-butterflies'}>
       {[[.23,185],[.73,244],[.49,298]].map(([x,y],i)=><g key={i} transform={'translate('+width*x+' '+y+') rotate('+(i%2?22:-23)+')'}>
-        {night ? <><circle r="13" fill={paint('halo')}/><circle r="3" fill="#fffdaa"/></> : <g className="meadow-wings" style={{animationDelay:-i*.37+'s'}}>
+        {afterDark ? <><circle r="13" fill={paint('halo')}/><circle r="3" fill="#fffdaa"/></> : <g className="meadow-wings" style={{animationDelay:-i*.37+'s'}}>
           <path d="M0 0C-16 -24 -24 -2 -8 4C-16 15 -2 15 0 5C4 16 17 11 8 4C26 -6 12 -21 0 0" fill={['#eb9756','#b28dc8','#efa3a3'][i]}/>
           <path d="M0 -3V7" stroke="#805f46" strokeWidth="2" strokeLinecap="round"/>
         </g>}
       </g>)}
-    </g>
+    </g>)}
     {children}
   </svg>;
 }
+
 

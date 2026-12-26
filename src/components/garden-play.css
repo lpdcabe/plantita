@@ -57,3 +57,21 @@
 }
 @keyframes meadow-spin { to { rotate: 360deg; } }
 @keyframes meadow-flutter { to { transform: translate(3px,-6px) scaleX(.5); } }
+@media (prefers-reduced-motion: no-preference) {
+  .garden-backdrop { --daylight: 1.6s cubic-bezier(.45,0,.2,1); }
+  .garden-backdrop stop { transition: stop-color var(--daylight); }
+  .garden-backdrop :is(path, circle, ellipse, g) {
+    transition: fill var(--daylight), stroke var(--daylight), opacity var(--daylight);
+  }
+  .garden-backdrop .sky-orbit {
+    transition: none;
+  }
+  .garden-backdrop .scenery-clouds, .garden-backdrop .scenery-fireflies {
+    transition: translate 1s ease-out, opacity var(--daylight);
+  }
+  .garden-backdrop .scenery-light { transition: scale .5s ease-out; }
+  .garden-backdrop .scenery-tree { transition: rotate .8s ease-out; }
+  .garden-scene :is(.garden-scene-heading, .garden-weather, .plant-points, .plant-points strong, .plant-growth) {
+    transition: color 1.4s ease, text-shadow 1.4s ease;
+  }
+}
