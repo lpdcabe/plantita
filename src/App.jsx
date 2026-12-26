@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Check, ChevronDown, CircleHelp, Cloud, Flower2, Heart, LogOut, Menu, Plus, Settings2, ShieldCheck, Sparkles, Sprout, Trophy, Users, X } from 'lucide-react';
-import { SproutLogo } from './components/GardenScenery.jsx';
+import { PlantitaLogo } from './components/GardenScenery.jsx';
 import Plant from './components/Plant.jsx';
 import Dialog from './components/Dialog.jsx';
 import AuthDialog from './components/AuthDialog.jsx';
@@ -110,7 +110,7 @@ export default function App() {
     setToast('Your garden data has been downloaded.');
   }
 
-  if (authLoading) return <div className="session-loading"><SproutLogo className="brand-mark" /><p role="status">Opening Sprout…</p></div>;
+  if (authLoading) return <div className="session-loading"><PlantitaLogo markOnly /><p role="status">Opening Plantita…</p></div>;
 
   if (!session) return <>
     <LandingPage onSignIn={() => openModal({ type: 'auth' })} onAdminSignIn={() => openModal({ type: 'auth', admin: true })} />
@@ -118,13 +118,13 @@ export default function App() {
     {toast && <Toast message={toast} onDismiss={() => setToast('')} />}
   </>;
 
-  if (!account) return <div className="account-access-page"><a className="account-access-brand" href="#welcome"><SproutLogo /><span>sprout.</span></a><section className="account-access-card"><ShieldCheck size={34} aria-hidden="true" /><h1>{cloudError ? 'A little help getting in.' : 'Opening your account.'}</h1><p role="status">{cloudError || 'Checking your access to Sprout...'}</p>{cloudError && <p className="form-note">Your school administrator manages account access. Your saved classroom stays safe.</p>}<div className="dialog-actions">{cloudError && <button className="button button-primary" onClick={classroom.retry}>Try again</button>}<button className="button button-secondary" onClick={signOut}>Sign out</button></div></section>{toast && <Toast message={toast} onDismiss={() => setToast('')} />}</div>;
+  if (!account) return <div className="account-access-page"><a className="account-access-brand" href="#welcome"><PlantitaLogo /></a><section className="account-access-card"><ShieldCheck size={34} aria-hidden="true" /><h1>{cloudError ? 'A little help getting in.' : 'Opening your account.'}</h1><p role="status">{cloudError || 'Checking your access to Plantita...'}</p>{cloudError && <p className="form-note">Your school administrator manages account access. Your saved classroom stays safe.</p>}<div className="dialog-actions">{cloudError && <button className="button button-primary" onClick={classroom.retry}>Try again</button>}<button className="button button-secondary" onClick={signOut}>Sign out</button></div></section>{toast && <Toast message={toast} onDismiss={() => setToast('')} />}</div>;
 
   return <div className="app-shell">
     <a className="skip-link" href="#main-content">Skip to garden</a>
     {mobileNav && <button className="sidebar-scrim" aria-label="Close navigation" onClick={() => setMobileNav(false)} />}
     <aside ref={navRef} className={`sidebar ${mobileNav ? 'is-open' : ''}`} aria-label="Classroom navigation">
-      <div className="sidebar-brand-row"><a className="brand" href="#garden" onClick={event => { event.preventDefault(); navigate('garden'); }}><SproutLogo className="brand-mark" /><span>sprout<span className="brand-dot">.</span></span></a><button className="icon-button mobile-close" aria-label="Close navigation" onClick={() => setMobileNav(false)}><X size={20} /></button></div>
+      <div className="sidebar-brand-row"><a className="brand" href="#garden" onClick={event => { event.preventDefault(); navigate('garden'); }}><PlantitaLogo /></a><button className="icon-button mobile-close" aria-label="Close navigation" onClick={() => setMobileNav(false)}><X size={20} /></button></div>
       <div className="brand-tagline">A little care. A lot of growth.</div>
       <div className="workspace-label">{isAdmin ? 'YOUR WORKSPACE' : 'YOUR CLASSROOM'}</div>
       <nav aria-label="Main navigation">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={`nav-item ${page === id ? 'active' : ''}`} onClick={() => navigate(id)} aria-current={page === id ? 'page' : undefined}><Icon size={20} strokeWidth={1.8} /><span>{label}</span>{id === 'students' && <span className="nav-count">{data.students.length}</span>}{page === id && <span className="active-dot" />}</button>)}</nav>
@@ -133,7 +133,7 @@ export default function App() {
     </aside>
 
     <div className="workspace" inert={mobileNav || undefined}>
-      <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" aria-label="Open navigation" aria-expanded={mobileNav} onClick={() => setMobileNav(true)}><Menu size={22} /></button>{page === 'admin' ? <><span className="class-icon"><ShieldCheck size={18} /></span><strong className="admin-topbar-title">Sprout administration</strong></> : <><span className="class-icon"><BookOpen size={18} /></span><ClassroomDropdown key={session.user.id} current={data.classroom} classrooms={classroom.classrooms} ready={ready} pending={pending} loading={classesLoading} error={classesError} onRefresh={refreshClasses} onSelect={selectClass} onCreate={openClasses} /></>}<span className="grade-tag" aria-label="Current section">{navigation.find(item => item.id === page)?.label}</span></div>
+      <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" aria-label="Open navigation" aria-expanded={mobileNav} onClick={() => setMobileNav(true)}><Menu size={22} /></button>{page === 'admin' ? <><span className="class-icon"><ShieldCheck size={18} /></span><strong className="admin-topbar-title">Plantita administration</strong></> : <><span className="class-icon"><BookOpen size={18} /></span><ClassroomDropdown key={session.user.id} current={data.classroom} classrooms={classroom.classrooms} ready={ready} pending={pending} loading={classesLoading} error={classesError} onRefresh={refreshClasses} onSelect={selectClass} onCreate={openClasses} /></>}<span className="grade-tag" aria-label="Current section">{navigation.find(item => item.id === page)?.label}</span></div>
         {page === 'garden' && <div className="garden-header-slot" ref={setGardenHeader} />}
         <div className="topbar-right"><span className="date-label">{date}</span></div></header>
       <main id="main-content" tabIndex={-1}>

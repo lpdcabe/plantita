@@ -13,7 +13,7 @@ export default function PlantKeepsake({ student, classroomName, theme = 'meadow'
       {decoration >= 5 && <svg className="plant-keepsake-filigree" viewBox="0 0 300 420" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="1.2">{[false,true].map(flip => <g key={String(flip)} transform={flip ? 'translate(300 0) scale(-1 1)' : undefined}><path d="M7 100V32Q7 27 14 27H45M9 72Q28 56 13 41Q8 57 9 72M9 59Q30 50 29 35Q12 38 9 59M7 320V387Q7 393 15 393H43M9 350Q26 369 13 380Q7 366 9 350" /></g>)}</g></svg>}
       {decoration >= 6 && <div className="plant-keepsake-foil" aria-hidden="true" />}
       {decoration >= 7 && <div className="plant-keepsake-jewels" aria-hidden="true"><span>&#9670;</span><span>&#9670;</span></div>}
-      <header className="plant-keepsake-brand"><span><Sprout aria-hidden="true" />SPROUT</span><span>GARDEN KEEPSAKE</span></header>
+      <header className="plant-keepsake-brand"><span><Sprout aria-hidden="true" />PLANTITA</span><span>GARDEN KEEPSAKE</span></header>
       <div className="plant-keepsake-identity">
         <h3 data-length={nameSize}>{student.name}</h3>
         <p>{plantName(student.plant)}</p>

@@ -5,7 +5,7 @@
 .auth-access-note > svg { flex-shrink: 0; margin-top: 2px; }
 .account-access-page { min-height: 100dvh; background: #f6f8f2; display: flex; flex-direction: column; align-items: center; padding: 40px 20px; gap: 60px; }
 .account-access-brand { display: flex; align-items: center; gap: 9px; color: #315c42; font-family: 'DM Serif Display', Georgia, serif; font-size: 36px; }
-.account-access-brand svg { width: 36px; height: 36px; }
+.account-access-brand img { width: 36px; height: 36px; }
 .account-access-card { width: min(100%, 470px); padding: clamp(24px, 5vw, 40px); border: 1px solid #e0e7d8; border-radius: 20px; background: #fffefa; box-shadow: 0 12px 40px #294c3110; }
 .account-access-card > svg { color: #8aab6e; margin-bottom: 20px; }
 .account-access-card h1 { font-family: 'DM Serif Display', Georgia, serif; font-size: 30px; line-height: 1.2; margin-bottom: 18px; }
@@ -43,7 +43,13 @@ svg { flex-shrink: 0; }
 .brand { display: flex; align-items: center; gap: 9px; padding-left: 9px; }
 .brand-mark { width: 36px; height: 36px; }
 .brand > span { font-family: 'DM Serif Display', Georgia, serif; font-size: 37px; line-height: 1; letter-spacing: -1.7px; }
-.brand-dot { color: #a5b882; }
+.plantita-wordmark { display: inline-block; color: #20543e; letter-spacing: -.045em; line-height: 1; }
+.plantita-wordmark > span { color: #608643; }
+.plantita-wordmark::after { content: ''; display: inline-block; width: .15em; height: .15em; margin-left: .055em; border-radius: 50%; background: #e8a344; }
+.brand-mark { flex-shrink: 0; }
+.sidebar-brand-row .brand > span { font-size: 33px; }
+@media (max-width: 1280px) { .sidebar-brand-row .brand > span { font-size: 30px; } }
+@media (max-width: 370px) { .lp-page .lp-brand > span { font-size: 28px; } }
 .brand-tagline { font-size: 11px; color: #85917b; padding: 12px 0 0 10px; }
 .workspace-label { font-size: 10px; font-weight: 650; letter-spacing: 1.5px; color: #98a18e; margin: 43px 12px 15px; }
 .sidebar nav { display: grid; gap: 8px; }

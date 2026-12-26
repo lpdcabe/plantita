@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, BookOpen, Check, Flower2, Heart, Leaf, Printer, ShieldCheck, Sparkles, Sprout, Sun, Users } from 'lucide-react';
-import { GardenBackdrop, SproutLogo } from './GardenScenery.jsx';
+import { GardenBackdrop, PlantitaLogo } from './GardenScenery.jsx';
 import Plant from './Plant.jsx';
 import { plantName, stageFor } from '../lib/garden.js';
 import './landing-page.css';
@@ -45,8 +45,8 @@ export default function LandingPage({ onSignIn, onAdminSignIn, authLoading = fal
   return <div className="lp-page" id="welcome">
     <a className="lp-skip" href="#landing-content">Skip to content</a>
     <header className="lp-header">
-      <a className="lp-brand" href="#welcome" aria-label="Sprout home"><SproutLogo /><span>sprout<span>.</span></span></a>
-      <nav className="lp-nav" aria-label="Website navigation"><a href="#how-it-works">How it works</a><a href="#made-for-your-class">Why Sprout</a></nav>
+      <a className="lp-brand" href="#welcome" aria-label="Plantita home"><PlantitaLogo /></a>
+      <nav className="lp-nav" aria-label="Website navigation"><a href="#how-it-works">How it works</a><a href="#made-for-your-class">Why Plantita</a></nav>
       <button type="button" className="lp-signin" onClick={onSignIn} disabled={authLoading}>Sign in<ArrowRight size={16} aria-hidden="true" /></button>
     </header>
 
@@ -96,6 +96,6 @@ export default function LandingPage({ onSignIn, onAdminSignIn, authLoading = fal
       <section className="lp-final-cta"><span className="lp-cta-sprout"><Sprout size={30} strokeWidth={1.6} aria-hidden="true" /></span><h2>A fresh beginning<br />for your little growers.</h2><p>Your class. Their plants. So many possibilities.</p><button type="button" className="lp-button lp-button-primary" onClick={onSignIn} disabled={authLoading}>Sign in to your classroom<ArrowRight size={18} aria-hidden="true" /></button><span className="lp-cta-note">Need an account? Ask your school administrator.</span></section>
     </main>
 
-    <footer className="lp-footer"><a className="lp-brand" href="#welcome" aria-label="Back to Sprout home"><SproutLogo /><span>sprout<span>.</span></span></a><p>A little care. A lot of growth.</p><span><Sprout size={14} aria-hidden="true" />Made for growing minds.</span></footer>
+    <footer className="lp-footer"><a className="lp-brand" href="#welcome" aria-label="Back to Plantita home"><PlantitaLogo /></a><p>A little care. A lot of growth.</p><span><Sprout size={14} aria-hidden="true" />Made for growing minds.</span></footer>
   </div>;
 }

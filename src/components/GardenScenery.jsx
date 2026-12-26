@@ -1,13 +1,10 @@
 import { useId } from 'react';
 
-export function SproutLogo({ className = '', ...props }) {
-  return <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true" {...props}>
-    <rect width="40" height="40" rx="13" fill="#356749" />
-    <path d="M20 29V19" stroke="#f2f0d4" strokeWidth="2.5" strokeLinecap="round" />
-    <path d="M20 22C9 22 9 13 10 11C20 10 24 17 20 22Z" fill="#b6ce92" />
-    <path d="M21 20C21 10 29 8 32 9C33 19 27 23 21 20Z" fill="#e3e9bc" />
-    <path d="M20 22L14 16M21 20L27 14" stroke="#356749" strokeWidth="1.1" strokeLinecap="round" opacity=".5" />
-  </svg>;
+export function PlantitaLogo({ markOnly = false }) {
+  return <>
+    <img className="brand-mark" src="/favicon.svg" alt="" width="36" height="36" />
+    {!markOnly && <span className="plantita-wordmark">Plan<span>tita</span></span>}
+  </>;
 }
 
 export function WateringCan({ className = '', ...props }) {

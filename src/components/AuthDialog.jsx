@@ -72,7 +72,7 @@ export default function AuthDialog({ onClose, onConnected, admin = false }) {
       {!supabase ? (
         <div className="stack">
           <Sprout size={40} aria-hidden="true" />
-          <p className="form-note" role="status">Sign-in is not available yet. Please ask the person setting up Sprout to finish connecting accounts.</p>
+          <p className="form-note" role="status">Sign-in is not available yet. Please ask the person setting up Plantita to finish connecting accounts.</p>
           <button className="button button-primary button-full" type="button" onClick={onClose}>Back to home</button>
         </div>
       ) : (
