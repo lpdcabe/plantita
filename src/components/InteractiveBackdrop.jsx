@@ -10,7 +10,7 @@ export default function InteractiveBackdrop({ theme, rows }) {
     const svg = ref.current;
     const scene = svg.parentElement;
     const clouds = svg.querySelector('.scenery-clouds');
-    const friends = svg.querySelector('.scenery-butterflies, .scenery-fireflies');
+    const fireflies = svg.querySelector('.scenery-fireflies');
     const trees = svg.querySelectorAll('.scenery-tree');
     const light = svg.querySelector('.scenery-light');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -19,7 +19,8 @@ export default function InteractiveBackdrop({ theme, rows }) {
 
     function reset() {
       cancelAnimationFrame(frame);
-      clouds.style.translate = friends.style.translate = '';
+      clouds.style.translate = '';
+      if (fireflies) fireflies.style.translate = '';
       light.style.scale = '';
       trees.forEach(tree => { tree.style.rotate = ''; });
     }
@@ -32,7 +33,7 @@ export default function InteractiveBackdrop({ theme, rows }) {
         const dx = (event.clientX - rect.left) / rect.width - .5;
         const dy = (event.clientY - rect.top) / rect.height - .5;
         clouds.style.translate = (-dx * 48) + 'px ' + (-dy * 10) + 'px';
-        friends.style.translate = (dx * 115) + 'px ' + (dy * 62) + 'px';
+        if (fireflies) fireflies.style.translate = (dx * 115) + 'px ' + (dy * 62) + 'px';
         trees.forEach(tree => { tree.style.rotate = (dx * 6) + 'deg'; });
         light.style.scale = String(1 + Math.max(0, .2 - Math.hypot(dx - .36, dy + .32)));
       });

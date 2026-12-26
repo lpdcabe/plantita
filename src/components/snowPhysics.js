@@ -33,7 +33,8 @@ export function snowPhysics(button, surface) {
       });
       burst(x, size/2, 35);
     } else if (pile) {
-      pile.balls.push(Math.min(b.r, pile.balls.at(-1)*.88));
+      pile.balls.push(Math.min(b.r, pile.balls[0]*.8));
+      pile.formed = performance.now();
     } else {
       piles.push({ x: b.x, balls: [b.r] });
     }
@@ -104,7 +105,19 @@ export function snowPhysics(button, surface) {
     ink.restore();
   }
 
+  const scene = button.parentElement;
+  let pointer;
+  function look(event) {
+    if (motion.matches) return;
+    const rect = scene.getBoundingClientRect();
+    pointer = { x: event.clientX - rect.left, y: rect.bottom - event.clientY };
+  }
+  scene.addEventListener('pointermove', look);
+
   function drawPile(p) {
+    const head = p.balls.length - 1;
+    const age = motion.matches ? 1000 : performance.now() - p.formed;
+    const reveal = clamp((age - 75) / 180, 0, 1);
     let base = 3;
     p.balls.forEach((r,i) => {
       const y = base+r;
@@ -113,10 +126,11 @@ export function snowPhysics(button, surface) {
       ink.translate(p.x,h-y);
       ink.scale(r/20,r/20);
       ink.lineCap='round';
-      if (i===1) {
-        ink.strokeStyle='#805645';
+      if (head > 0 && i === head - 1) {
+        ink.globalAlpha *= reveal;
+        ink.strokeStyle='#67493b';
         ink.lineWidth=1.7;
-        if (p.balls.length===3) for (const side of [-1,1]) {
+        for (const side of [-1,1]) {
           ink.beginPath();
           ink.moveTo(side*17,2);
           ink.lineTo(side*29,-9);
@@ -124,34 +138,54 @@ export function snowPhysics(button, surface) {
           ink.lineTo(side*24,-12);
           ink.stroke();
         }
-        if (p.balls.length===3) {
-          ink.strokeStyle='#c85d36';
-          ink.lineWidth=8;
-          ink.beginPath();
-          ink.moveTo(-15,-14);
-          ink.quadraticCurveTo(0,-9,15,-14);
-          ink.moveTo(9,-12);
-          ink.lineTo(13,6);
-          ink.stroke();
-        }
       }
-      if (i===2) {
+      if (head > 0 && i === head) {
+        const dx = pointer && !motion.matches ? pointer.x - p.x : -80;
+        const dy = pointer && !motion.matches ? y - pointer.y : 0;
+        const distance = Math.hypot(dx,dy,36);
+        const ease = motion.matches ? 1 : .16;
+        p.lookX = (p.lookX ?? 0) * (1-ease) + dx/distance * ease;
+        p.lookY = (p.lookY ?? 0) * (1-ease) + dy/distance * ease;
+        ink.globalAlpha *= reveal;
+        ink.translate(p.lookX*5, p.lookY*4);
+        ink.scale(reveal,reveal);
         ink.fillStyle='#363636';
-        for (const x of [-8,3]) {
+        for (const x of [-5,5]) {
           ink.beginPath();
-          ink.arc(x,-4,2.5,0,Math.PI*2);
+          ink.arc(x,-4,2,0,Math.PI*2);
           ink.fill();
         }
-        ink.fillStyle='#eb7935';
+        ink.strokeStyle='#eb7935';
+        ink.lineWidth=4;
         ink.beginPath();
-        ink.moveTo(-3,0);
-        ink.lineTo(-16,4);
-        ink.lineTo(-3,5);
-        ink.fill();
+        ink.moveTo(0,2);
+        ink.lineTo(9*p.lookX,4+6*p.lookY);
+        ink.stroke();
       }
       ink.restore();
       base += 1.78*r;
     });
+    if (head === 2) {
+      ink.save();
+      const neck = base - 1.78*p.balls[2];
+      ink.translate(p.x, h - neck);
+      const scale = p.balls[1]/20;
+      ink.scale(scale,scale);
+      ink.globalAlpha *= clamp((age-200)/240,0,1);
+      ink.lineCap='round';
+      ink.strokeStyle='#c85d36';
+      ink.lineWidth=10;
+      ink.beginPath();
+      ink.moveTo(10,0);
+      ink.lineTo(14,19);
+      ink.stroke();
+      ink.strokeStyle='#dd7042';
+      ink.beginPath();
+      ink.moveTo(-15,-1);
+      ink.quadraticCurveTo(0,4,15,-1);
+      ink.stroke();
+      ink.restore();
+    }
   }
 
   function render() {
@@ -222,6 +256,7 @@ export function snowPhysics(button, surface) {
   const events = { pointerdown:grab, pointermove:move, pointerup:drop, lostpointercapture:()=>{ held=null; render(); }, click:key };
   for (const [name,fn] of Object.entries(events)) button.addEventListener(name,fn);
   return { resize, dispose() {
+    scene.removeEventListener('pointermove', look);
     cancelAnimationFrame(frame);
     for (const [name,fn] of Object.entries(events)) button.removeEventListener(name,fn);
   }};
